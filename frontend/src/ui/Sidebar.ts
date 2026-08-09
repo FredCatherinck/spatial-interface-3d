@@ -39,4 +39,44 @@ export function initSidebar(): void {
     handDot.classList.toggle('active', present);
     handLabel.textContent = present ? 'mão detectada' : 'nenhuma mão detectada';
   });
+
+  const voiceDot = document.getElementById('voice-dot')!;
+  const voiceLabel = document.getElementById('voice-label')!;
+  let voiceFlashTimeout: number | undefined;
+
+  function flashVoice(text: string): void {
+    window.clearTimeout(voiceFlashTimeout);
+    voiceDot.classList.add('online', 'active');
+    voiceLabel.textContent = text;
+    voiceFlashTimeout = window.setTimeout(() => {
+      voiceDot.classList.remove('active');
+      voiceLabel.textContent = 'ouvindo comandos de voz';
+    }, 2500);
+  }
+
+  wsClient.onConnectionChange((connected) => {
+    if (connected) {
+      voiceDot.classList.add('online');
+      voiceLabel.textContent = 'ouvindo comandos de voz';
+    } else {
+      voiceDot.classList.remove('online', 'active');
+      voiceLabel.textContent = 'voz desligada';
+    }
+  });
+
+  wsClient.on('voice_partial', (payload: { text: string; final: boolean }) => {
+    flashVoice(payload.final ? `não reconheci: "${payload.text}"` : `ouvindo: "${payload.text}"`);
+  });
+
+  wsClient.on('voice_command', (payload: { raw_text: string }) => {
+    flashVoice(`comando: "${payload.raw_text}"`);
+  });
+
+  wsClient.on('error', (payload: { source: string; message: string }) => {
+    if (payload.source === 'voice') {
+      window.clearTimeout(voiceFlashTimeout);
+      voiceDot.classList.remove('online', 'active');
+      voiceLabel.textContent = payload.message;
+    }
+  });
 }

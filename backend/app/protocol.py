@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-WsEventType = Literal["gesture", "voice_command", "state", "error", "hello"]
+WsEventType = Literal["gesture", "voice_command", "voice_partial", "state", "error", "hello"]
 
 
 class WsEnvelope(BaseModel):

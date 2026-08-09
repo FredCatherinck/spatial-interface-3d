@@ -10,10 +10,11 @@ import { initSidebar } from './ui/Sidebar';
 import { WebPanel } from './ui/WebPanel';
 import { initCameraOverlay } from './ui/CameraOverlay';
 import { initSettingsPanel } from './ui/SettingsPanel';
+import { initVoiceCommands } from './ui/VoiceCommands';
 
 function main(): void {
   initSidebar();
-  new WebPanel();
+  const webPanel = new WebPanel();
   initCameraOverlay();
   initSettingsPanel();
 
@@ -44,6 +45,12 @@ function main(): void {
   }
 
   select(currentModel);
+
+  initVoiceCommands({
+    getSelected: () => selected,
+    deselect: () => select(null),
+    webPanel
+  });
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();

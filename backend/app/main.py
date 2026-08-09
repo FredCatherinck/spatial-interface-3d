@@ -9,6 +9,7 @@ from app.persistence.settings_repo import get_settings
 from app.routers import models, settings, state, stream
 from app.ws_hub import hub
 from app.vision.gesture_worker import gesture_worker
+from app.voice.voice_worker import voice_worker
 
 logger = logging.getLogger("main")
 
@@ -26,7 +27,8 @@ app.include_router(state.router)
 app.include_router(models.router)
 app.include_router(stream.router)
 
-_pump_task: asyncio.Task | None = None
+_gesture_pump_task: asyncio.Task | None = None
+_voice_pump_task: asyncio.Task | None = None
 
 
 async def _pump_gesture_events() -> None:
@@ -38,12 +40,30 @@ async def _pump_gesture_events() -> None:
             await hub.broadcast("gesture", event)
 
 
+async def _pump_voice_events() -> None:
+    while True:
+        event = await asyncio.to_thread(voice_worker.event_queue.get)
+        kind = event.get("kind")
+        if kind == "error":
+            await hub.broadcast("error", {"source": "voice", "message": event["message"]})
+        elif kind == "command":
+            await hub.broadcast(
+                "voice_command",
+                {"command": event["command"], "raw_text": event["raw_text"], "confidence": event["confidence"]},
+            )
+        elif kind == "partial":
+            await hub.broadcast("voice_partial", {"text": event["text"], "final": False})
+        elif kind == "unmatched":
+            await hub.broadcast("voice_partial", {"text": event["text"], "final": True})
+
+
 @app.on_event("startup")
 async def on_startup() -> None:
     get_connection()
 
-    global _pump_task
-    _pump_task = asyncio.create_task(_pump_gesture_events())
+    global _gesture_pump_task, _voice_pump_task
+    _gesture_pump_task = asyncio.create_task(_pump_gesture_events())
+    _voice_pump_task = asyncio.create_task(_pump_voice_events())
 
     current_settings = get_settings()
     if current_settings.get("gesture_enabled", True):
@@ -51,14 +71,28 @@ async def on_startup() -> None:
         if not started:
             logger.warning("gesture worker failed to start: %s", gesture_worker.last_error)
 
+    if current_settings.get("voice_enabled", True):
+        started = voice_worker.start()
+        if not started:
+            logger.warning("voice worker failed to start: %s", voice_worker.last_error)
+
 
 @app.on_event("shutdown")
 async def on_shutdown() -> None:
     gesture_worker.stop()
-    if _pump_task is not None:
-        _pump_task.cancel()
+    voice_worker.stop()
+    if _gesture_pump_task is not None:
+        _gesture_pump_task.cancel()
+    if _voice_pump_task is not None:
+        _voice_pump_task.cancel()
 
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "camera_running": gesture_worker.is_running, "camera_error": gesture_worker.last_error}
+    return {
+        "status": "ok",
+        "camera_running": gesture_worker.is_running,
+        "camera_error": gesture_worker.last_error,
+        "voice_running": voice_worker.is_running,
+        "voice_error": voice_worker.last_error,
+    }

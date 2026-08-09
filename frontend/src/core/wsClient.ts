@@ -1,4 +1,4 @@
-export type WsEventType = 'gesture' | 'voice_command' | 'state' | 'error' | 'hello';
+export type WsEventType = 'gesture' | 'voice_command' | 'voice_partial' | 'state' | 'error' | 'hello';
 
 export interface WsEnvelope<T = unknown> {
   type: WsEventType;
