@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+backend/data/
+backend/*.db
+backend/models/*.task
+backend/models/vosk-*/
+.DS_Store

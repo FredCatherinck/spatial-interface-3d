@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spatial Interface 3D</title>
+    <link rel="stylesheet" href="/src/styles/theme.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div id="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-name">SPATIAL<span class="brand-accent">3D</span></span>
+        </div>
+
+        <nav id="mode-switch">
+          <button class="mode-btn active" data-mode="3d">
+            <span class="mode-icon">&#9723;</span>
+            <span>Edição 3D</span>
+          </button>
+          <button class="mode-btn" data-mode="web">
+            <span class="mode-icon">&#9711;</span>
+            <span>Web</span>
+          </button>
+          <button class="mode-btn" data-mode="system">
+            <span class="mode-icon">&#9881;</span>
+            <span>Sistema</span>
+          </button>
+        </nav>
+
+        <div id="status-block">
+          <div class="status-row">
+            <span class="status-dot" id="conn-dot"></span>
+            <span id="conn-label">backend offline</span>
+          </div>
+          <div class="status-row">
+            <span class="status-dot" id="hand-dot"></span>
+            <span id="hand-label">nenhuma mão detectada</span>
+          </div>
+        </div>
+
+        <div id="tool-panel">
+          <div class="panel-title">Ferramentas</div>
+          <label class="file-import-btn" for="glb-input">Importar modelo GLB</label>
+          <input type="file" id="glb-input" accept=".glb,.gltf" hidden />
+          <div class="transform-buttons">
+            <button class="tf-btn active" data-tf="translate" title="Mover (W)">Mover</button>
+            <button class="tf-btn" data-tf="rotate" title="Girar (E)">Girar</button>
+            <button class="tf-btn" data-tf="scale" title="Escalar (R)">Escalar</button>
+          </div>
+        </div>
+      </aside>
+
+      <main id="stage">
+        <section id="panel-3d" class="mode-panel active">
+          <canvas id="viewport-canvas"></canvas>
+          <div id="gesture-cursor" class="hidden"></div>
+        </section>
+
+        <section id="panel-web" class="mode-panel">
+          <div id="web-toolbar">
+            <button id="web-back" title="Voltar">&#8592;</button>
+            <button id="web-forward" title="Avançar">&#8594;</button>
+            <input id="web-address" type="text" placeholder="Digite uma URL e pressione Enter" />
+            <button id="web-go">Ir</button>
+          </div>
+          <iframe id="web-frame" title="Modo Web"></iframe>
+        </section>
+
+        <section id="panel-system" class="mode-panel">
+          <div class="system-grid">
+            <div class="system-card">
+              <h3>Câmera</h3>
+              <img id="camera-feed" alt="Feed da câmera" />
+            </div>
+            <div class="system-card">
+              <h3>Configurações</h3>
+              <form id="settings-form">
+                <label>Índice da câmera
+                  <input type="number" id="setting-camera-index" min="0" value="0" />
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="setting-gesture-enabled" checked />
+                  Gestos ativados
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="setting-voice-enabled" checked />
+                  Voz ativada
+                </label>
+                <button type="submit">Salvar</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

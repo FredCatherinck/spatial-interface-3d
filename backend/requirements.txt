@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+websockets
+python-multipart
+pydantic
+opencv-python
+mediapipe
+vosk
+sounddevice
+numpy
